@@ -593,7 +593,8 @@ class projectmanager_ui extends projectmanager_bo
 			{
 				$row['class'] .= ' rowNoDelete';
 			}
-			if($row['pm_status'] != self::DELETED_STATUS)
+			// recovering needs the EDIT right, see action()
+			if($row['pm_status'] != self::DELETED_STATUS || !$this->check_acl(Acl::EDIT,$row))
 			{
 				$row['class'] .= ' rowNoUndelete ';
 			}
@@ -1173,7 +1174,10 @@ class projectmanager_ui extends projectmanager_bo
 				$elements_bo = new \projectmanager_elements_bo();
 				foreach($checked as $pm_id)
 				{
-					if(!$this->read($pm_id))
+					// save() checks no ACL itself, as it also writes the totals of projects the user
+					// may not edit: recovering needs the EDIT right and an actually deleted project
+					if(!$this->read($pm_id) || !$this->check_acl(Acl::EDIT) ||
+						$this->data['pm_status'] != self::DELETED_STATUS)
 					{
 						$failed++;
 						continue;
@@ -1189,6 +1193,12 @@ class projectmanager_ui extends projectmanager_bo
 			case 'cat':
 			case 'status':
 				$action_msg = $action == 'cat' ? lang('category set') : lang('status set');
+				// deleting is done by the delete action, which checks the DELETE right
+				if ($action == 'status' && (!isset(self::$status_labels[$settings]) || $settings == self::DELETED_STATUS))
+				{
+					$failed = count($checked);
+					break;
+				}
 				foreach($checked as $pm_id)
 				{
 					if (!$this->read($pm_id) || !$this->check_acl(Acl::EDIT))
