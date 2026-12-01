@@ -191,6 +191,14 @@ class projectmanager_ui extends projectmanager_bo
 			}
 			//echo "projectmanager_ui::edit(): data="; _debug_array($this->data);
 
+			// setting the deleted status deletes the project: that needs the DELETE right
+			if (($content['save'] || $content['apply']) && $this->data['pm_status'] == self::DELETED_STATUS &&
+				!empty($this->data['pm_id']) && ($stored = (new projectmanager_bo())->read($this->data['pm_id'])) &&
+				$stored['pm_status'] != self::DELETED_STATUS && !$this->check_acl(Acl::DELETE, $stored))
+			{
+				$msg = lang('Permission denied !!!');
+				unset($content['save'], $content['apply']);
+			}
 			if (($content['save'] || $content['apply']) && $this->check_acl(Acl::EDIT))
 			{
 				// generate project-number, taking into account a given parent-project
@@ -449,10 +457,15 @@ class projectmanager_ui extends projectmanager_bo
 				'pricelist' => 'Budget and pricelist',
 			),
 		);
-		// Can't set deleted as a status
-		if($content['pm_status'] != self::DELETED_STATUS)
+		// choosing the deleted status deletes the project: only with the DELETE right, otherwise it
+		// is only shown, and kept, as a deleted project's current status
+		if (isset($sel_options['pm_status'][self::DELETED_STATUS]))
 		{
-			unset($sel_options['pm_status'][self::DELETED_STATUS]);
+			$sel_options['pm_status'][self::DELETED_STATUS] = [
+				'value'    => self::DELETED_STATUS,
+				'label'    => $sel_options['pm_status'][self::DELETED_STATUS],
+				'disabled' => empty($content['pm_id']) || !$this->check_acl(Acl::DELETE, $content['pm_id']),
+			];
 		}
 		$content['history'] = array(
 				'id'  => $this->data['pm_id'],
@@ -1022,8 +1035,15 @@ class projectmanager_ui extends projectmanager_bo
 			)
 		);
 
-		// Can't set deleted as a status
-		unset($actions['status']['children'][self::DELETED_STATUS]);
+		// setting the deleted status deletes a project: only on projects the user may delete
+		if (isset($actions['status']['children'][self::DELETED_STATUS]))
+		{
+			$actions['status']['children'][self::DELETED_STATUS] = [
+				'caption' => $actions['status']['children'][self::DELETED_STATUS],
+				'disableClass' => 'rowNoDelete',
+				'hideOnDisabled' => true,
+			];
+		}
 
 		if (!$GLOBALS['egw_info']['user']['apps']['filemanager'])
 		{
@@ -1193,15 +1213,17 @@ class projectmanager_ui extends projectmanager_bo
 			case 'cat':
 			case 'status':
 				$action_msg = $action == 'cat' ? lang('category set') : lang('status set');
-				// deleting is done by the delete action, which checks the DELETE right
-				if ($action == 'status' && (!isset(self::$status_labels[$settings]) || $settings == self::DELETED_STATUS))
+				// only one of the statuses, see $status_labels
+				if ($action == 'status' && !isset(self::$status_labels[$settings]))
 				{
 					$failed = count($checked);
 					break;
 				}
 				foreach($checked as $pm_id)
 				{
-					if (!$this->read($pm_id) || !$this->check_acl(Acl::EDIT))
+					// setting the deleted status deletes the project: that needs the DELETE right too
+					if (!$this->read($pm_id) || !$this->check_acl(Acl::EDIT) ||
+						$action == 'status' && $settings == self::DELETED_STATUS && !$this->check_acl(Acl::DELETE))
 					{
 						$failed++;
 					}
