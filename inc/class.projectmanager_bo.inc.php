@@ -771,10 +771,14 @@ class projectmanager_bo extends projectmanager_so
 		if ($user == $this->user)
 		{
 			$grants = $this->grants;
-			$cached =& $cache[$pm_id];
+			// keyed by user too: a process can switch users (CLI, async jobs, tests)
+			$cached =& $cache[$user][$pm_id];
 			$rights =& $cached['rights'];
 			$private =& $cached['private'];
 			$grants_from_groups =& $cached['group'];
+			// cached too, as the private check below needs them and on a cache hit $data is only the id
+			$role =& $cached['role'];
+			$role_from_groups =& $cached['role_from_groups'];
 		}
 		else	// user other then current one, do NO caching at all
 		{
@@ -812,6 +816,8 @@ class projectmanager_bo extends projectmanager_so
 			}
 
 			$rights = (int) $grants[$data['pm_creator']] | (int) $data['pm_members'][$user]['role_acl'] | $grants_from_groups;
+			$role = empty($data['pm_members'][$user]) ? null : (int)$data['pm_members'][$user]['role_acl'];
+			$role_from_groups = !empty($member_from_groups);
 
 			// for status or times accounting-type (no accounting) remove the budget-rights from everyone
 			if ($data['pm_accounting_type'] == 'status' || $data['pm_accounting_type'] == 'times')
@@ -825,17 +831,17 @@ class projectmanager_bo extends projectmanager_so
 			}
 		}
 		// private project need either a private grant or a role ACL
-		if($private && !($rights & Acl::PRIVAT) && is_array($data) && (
+		if($private && !($rights & Acl::PRIVAT) && (
 				// No role
-				empty($data['pm_members'][$user]) ||
+				!isset($role) ||
 				// Role, but not enough access
-				!empty($data['pm_members'][$user]) && !((int)$data['pm_members'][$user]['role_acl'] & $required)
-			) && empty($member_from_group))
+				!($role & $required)
+			) && !$role_from_groups)
 		{
 			$access = false;
 		}
 		// Role via group, but not enough access
-		else if($private && !($rights & Acl::PRIVAT) && !empty($member_from_groups) && !($grants_from_groups & $required))
+		else if($private && !($rights & Acl::PRIVAT) && $role_from_groups && !($grants_from_groups & $required))
 		{
 			return false;
 		}
