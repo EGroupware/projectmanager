@@ -615,7 +615,8 @@ class projectmanager_bo extends projectmanager_so
 	 */
 	function generate_pm_number($set_data=true,$parent='')
 	{
-		// migrate evtl. set config to new forced preference (once)
+		// a number format still stored in the app's configuration becomes the default preference, once:
+		// the configuration no longer has the setting, so only an install that stored one has it there
 		static $prefs = null;
 		foreach(array(
 			'ID_GENERATION_FORMAT' => 'id-generation-format',
@@ -624,7 +625,13 @@ class projectmanager_bo extends projectmanager_so
 		{
 			if (!empty($this->config[$config]))
 			{
-				if (!isset($prefs)) $prefs = new Api\Preferences('default');
+				if (!isset($prefs))
+				{
+					// save_repository() stores the object's whole default preferences (every app) as the cached
+					// defaults and each app's set as one row: read them first, to only change these two values
+					$prefs = new Api\Preferences('default');
+					$prefs->read_repository(false);
+				}
 				$prefs->add('projectmanager', $pref, $this->config[$config], 'default');
 				Api\Config::save_value($config, null, 'projectmanager');
 				$this->prefs[$pref] = $this->config[$config];

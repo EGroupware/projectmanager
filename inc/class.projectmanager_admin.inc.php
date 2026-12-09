@@ -80,7 +80,7 @@ class projectmanager_admin
 		{
 			foreach(array('link_status_filter', 'duration_units', 'hours_per_workday', 'accounting_types',
 						  'allow_change_workingtimes',
-				'enable_eroles','ID_GENERATION_FORMAT','ID_GENERATION_FORMAT_SUB', 'history') as $name)
+				'enable_eroles', 'history') as $name)
 			{
 				$this->config->config_data[$name] = $content[$name];
 			}
@@ -123,9 +123,6 @@ class projectmanager_admin
 		if (!$content['duration_units']) $content['duration_units'] = array_keys($this->duration_units);
 		if (!$content['hours_per_workday']) $content['hours_per_workday'] = 8;
 		if (!$content['accounting_types']) $content['accounting_types'] = array_keys($this->accounting_types);
-
-		if(!$content['ID_GENERATION_FORMAT']) $content['ID_GENERATION_FORMAT'] = 'P-%Y-%04ix';
-		if(!$content['ID_GENERATION_FORMAT_SUB']) $content['ID_GENERATION_FORMAT_SUB'] = '%px/%04ix';
 
 		$content['notification'] = $content[Api\Storage\Tracking::CUSTOM_NOTIFICATION]['~global~'];
 

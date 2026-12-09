@@ -100,8 +100,6 @@ class projectmanager_so extends Api\Storage
 				'hours_per_workday' => 8,
 				'duration_units' => array('h', 'd'),
 				'accounting_types' => array('status', 'times', 'budget', 'pricelist'),
-				'ID_GENERATION_FORMAT' => 'P-%Y-%04ix',
-				'ID_GENERATION_FORMAT_SUB' => '%px/%04ix',
 			);
 		}
 		$this->config['duration_format'] = (is_array($this->config['duration_units']) ? implode('',$this->config['duration_units']) : str_replace(',','',$this->config['duration_units'])).','.$this->config['hours_per_workday'];
