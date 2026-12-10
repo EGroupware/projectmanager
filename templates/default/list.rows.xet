@@ -112,10 +112,5 @@
 				</row>
 			</rows>
 		</grid>
-		<et2-styles>
-			/* A native &lt;progress&gt; defaults to ~140px, which overflows this column and gets
-			   clipped, making every bar look full whatever its value. */
-			progress.pm-completion { width: 100%; }
-		</et2-styles>
 	</et2-template>
 </overlay>

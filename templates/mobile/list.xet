@@ -43,9 +43,6 @@
 			</rows>
 		</grid>
 		<et2-styles>
-			/* A native &lt;progress&gt; defaults to ~140px, which overflows this column and gets
-			   clipped, making every bar look full whatever its value. */
-			progress.pm-completion { width: 100%; }
 			/* Line the priority up on the right, whatever the length of the project number before it */
 			.pmCol2 .priority { margin-left: auto; flex: 0 0 auto; align-items: center; }
 			.pmCol2 .priority > :last-child { flex: 0 0 auto; min-width: 1.5em; text-align: center; }

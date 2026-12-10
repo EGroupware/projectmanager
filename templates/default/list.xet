@@ -117,11 +117,6 @@
                 </row>
             </rows>
         </grid>
-        <et2-styles>
-            /* A native &lt;progress&gt; defaults to ~140px, which overflows this column and gets
-               clipped, making every bar look full whatever its value. */
-            progress.pm-completion { width: 100%; }
-        </et2-styles>
     </et2-template>
     <et2-template  id="projectmanager.list.header" template="" lang="" group="0" version="1.9.002">
         <et2-button-icon  statustext="Add a new project" image="add" id="add" onclick="egw.open('','projectmanager','add');" noSubmit="true"></et2-button-icon>

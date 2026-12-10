@@ -74,9 +74,6 @@
 			</rows>
 		</grid>
 		<et2-styles>
-			/* A native &lt;progress&gt; defaults to ~140px, which overflows this column and gets
-			   clipped, making every bar look full whatever its value. */
-			progress.pe-completion { width: 100%; }
 			/* Keep the icon column just wide enough for a 4-digit-hours duration: less cell padding, no
 			   padding on the durations themselves, a slightly smaller font, and everything centred */
 			td:has(> .elementCol1) { padding-inline: 0.25em; }

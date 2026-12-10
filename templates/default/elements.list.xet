@@ -154,9 +154,6 @@
 			</rows>
 		</grid>
 		<et2-styles>
-			/* A native &lt;progress&gt; defaults to ~140px, which overflows this column and gets
-			   clipped, making every bar look full whatever its value. */
-			progress.pe-completion { width: 100%; }
 			/* Milestone and InfoLog-type icons are Bootstrap font icons,
 			   size them like the 32px app (navbar) images. */
 			et2-image.pmElementIcon { font-size: 32px; }
