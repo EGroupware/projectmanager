@@ -1269,8 +1269,7 @@ class projectmanager_bo extends projectmanager_so
 			'end'   => $start+max(10*$time,30*24*60*60),
 			'users' => $uid,
 			'show_rejected' => false,
-			'ignore_acl' => true,
-		));
+		), ignore_acl: true);
 		if ($events) $event = array_shift($events);
 
 		$end_s = $start;
