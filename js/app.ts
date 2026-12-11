@@ -11,14 +11,14 @@
 /*egw:uses
 	/api/js/jsapi/egw_app.js;
 	/etemplate/js/etemplate2.js;
-	/projectmanager/js/et2_widget_gantt.js;
 */
 import {EgwApp, PushData} from "../../api/js/jsapi/egw_app";
 import {selectAllFlag} from "../../api/js/etemplate/Et2Nextmatch/selectAllFlag";
 // egw/egw_getFramework are ambient globals (declared in egw_global.d.ts's "declare global {}"),
 // not real exported module members - see doc/ai/projects/app-ts-modernization.md.
 import {etemplate2} from "../../api/js/etemplate/etemplate2";
-import {et2_gantt} from "./et2_widget_gantt";
+// Registers <projectmanager-gantt>, the gantt chart view
+import {Et2Gantt} from "./Et2Gantt/Et2Gantt";
 // Registers <projectmanager-select-erole>, used in the element list's row template
 import "./ProjectmanagerSelectErole";
 import type {Et2Nextmatch} from "../../api/js/etemplate/Et2Nextmatch/Et2Nextmatch";
@@ -237,8 +237,8 @@ export class ProjectmanagerApp extends EgwApp
 					et2.getWidgetById('nm').applyFilters(filter);
 					break;
 				case 'gantt':
-					const gantt = et2.getWidgetById('gantt');
-					gantt.gantt.showCover();
+					const gantt = <Et2Gantt>et2.getWidgetById('gantt');
+					gantt.gantt?.showCover();
 					// Re-set dates for different project
 					const values = gantt.getInstanceManager().getValues(gantt)[gantt.id];
 					delete values.start_date;
@@ -259,7 +259,6 @@ export class ProjectmanagerApp extends EgwApp
 
 						if(console.time) console.timeEnd("Gantt fetch");
 						gantt.set_value(data);
-						window.setTimeout(() => gantt.resize(), 100);
 					});
 					break;
 				case 'prices':
@@ -468,8 +467,11 @@ export class ProjectmanagerApp extends EgwApp
 			if(this.view == 'gantt')
 			{
 				et2.widgetContainer.iterateOver((gantt) => {
-					state = gantt.getInstanceManager().getValues(gantt)[gantt.id];
-				}, this, et2_gantt);
+					if(gantt instanceof Et2Gantt)
+					{
+						state = gantt.getInstanceManager().getValues(gantt)[gantt.id];
+					}
+				}, this);
 			}
 			else
 			{
@@ -799,7 +801,7 @@ export class ProjectmanagerApp extends EgwApp
 			}
 			case 'gantt':
 				const ids = [];
-				const gantt = this.views.gantt.etemplate.widgetContainer.getWidgetById('gantt');
+				const gantt = <Et2Gantt>this.views.gantt.etemplate.widgetContainer.getWidgetById('gantt');
 				if(_type == 'add' && _links.projectmanager)
 				{
 					// Refresh the parent(s)
