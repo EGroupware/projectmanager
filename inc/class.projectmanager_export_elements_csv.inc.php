@@ -93,6 +93,12 @@ class projectmanager_export_elements_csv implements importexport_iface_export_pl
 			// Clear the PM ID or results will be restricted to that project
 			unset($ui->pm_id);
 
+			// get_rows() searches without the join to egw_links, unlike the list: a sort by one of
+			// its columns (eg. pe_remark) would give an "Unknown column" database error
+			if (!empty($query['order']) && !isset($ui->table_def['fd'][$query['order']]))
+			{
+				unset($query['order'], $query['sort']);
+			}
 			if($query['num_rows']) $ui->get_rows($query,$selection,$readonlys);
 
 			// Reset nm params
