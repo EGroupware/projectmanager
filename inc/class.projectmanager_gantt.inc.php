@@ -693,6 +693,12 @@ class projectmanager_gantt extends projectmanager_elements_ui {
 				return;
 			}
 			$milestone = $pe_bo->milestones->read((int)$values['ms_id']);
+			// the milestone has to actually be one of the project just checked for, not just any
+			// ms_id the caller supplies
+			if (!$milestone || (int)$milestone['pm_id'] !== (int)$values['pm_id'])
+			{
+				return;
+			}
 			$pe_bo->milestones->save(array('ms_date' => Api\DateTime::to($values['start_date'],'ts')));
 		}
 		else if ($values['pm_id'])
