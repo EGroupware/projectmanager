@@ -205,9 +205,12 @@ class projectmanager_pricelist_bo extends projectmanager_pricelist_so
 	 */
 	function pricelist($pm_id)
 	{
+		// hardening: cast once here, not just for the ACL check below, so every use of $pm_id
+		// gets the same safe value
+		$pm_id = (int)$pm_id;
 		//echo "<p>projectmanager_pricelist_bo::pricelist($pm_id)</p>\n";
 		// same check_acl() this class's own read()/delete() already use
-		if (!$this->check_acl(Acl::READ, (int)$pm_id))
+		if (!$this->check_acl(Acl::READ, $pm_id))
 		{
 			return false;
 		}

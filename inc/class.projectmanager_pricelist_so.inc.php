@@ -138,6 +138,8 @@ class projectmanager_pricelist_so extends Api\Storage\Base
 	function sql_priority($pm_id=0,$col='pm_id',$use_general=true)
 	{
 		if (!$pm_id) $pm_id = $this->pm_id;
+		// hardening: cast here regardless of caller, since this value ends up in raw SQL below
+		$pm_id = (int)$pm_id;
 
 		$ancestors = array($pm_id);
 
@@ -202,12 +204,13 @@ class projectmanager_pricelist_so extends Api\Storage\Base
 			}
 			if (($no_general = isset($criteria['pm_id'])))
 			{
-				$pm_id = $criteria['pm_id'];
+				// hardening: cast here too, not just in sql_priority()
+				$pm_id = (int)$criteria['pm_id'];
 				unset($criteria['pm_id']);
 			}
 			else
 			{
-				$pm_id = isset($filter['pm_id']) ? $filter['pm_id'] : $this->pm_id;
+				$pm_id = isset($filter['pm_id']) ? (int)$filter['pm_id'] : $this->pm_id;
 				unset($filter['pm_id']);
 			}
 			if ($this->db->capabilities['sub_queries'])
