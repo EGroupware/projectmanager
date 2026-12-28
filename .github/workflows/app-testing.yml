@@ -39,8 +39,10 @@ jobs:
 
       # github.head_ref is the PR's source branch; github.ref_name covers push, schedule
       # (always the default branch) and dispatch. This tests the PR head, not the merge result.
+      # A PR from a fork has its source branch in the fork, not here, so clone from the PR's head
+      # repository; the other events have no pull_request and fall back to this repository.
       extra-apps: >-
-        [{"repo": "EGroupware/projectmanager", "dir": "projectmanager",
+        [{"repo": "${{ github.event.pull_request.head.repo.full_name || github.repository }}", "dir": "projectmanager",
           "ref": "${{ github.head_ref || github.ref_name }}"}]
 
       # Only projectmanager's suite - not the whole EGroupware suite, which its own CI already covers.
