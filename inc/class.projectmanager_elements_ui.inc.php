@@ -377,6 +377,12 @@ class projectmanager_elements_ui extends projectmanager_elements_bo
 		{
 			$this->data['pe_completion'] = (int)$this->data['pe_completion'];
 		}
+		if (isset($ds['pe_details']))
+		{
+			// the linked entry's own description (InfoLog, timesheet, ...) can contain untrusted
+			// HTML - et2-html only trusts the server to have already purified it
+			$ds['pe_details'] = Api\Html::purify($ds['pe_details']);
+		}
 		$content = $this->data + array(
 				'ds'                    => $ds,
 				'msg'                   => $msg,
@@ -677,6 +683,12 @@ class projectmanager_elements_ui extends projectmanager_elements_bo
 			if(!((int)$query['filter2'] & 1))
 			{
 				unset($row['pe_details']);
+			}
+			elseif (isset($row['pe_details']))
+			{
+				// the linked entry's own description (InfoLog, timesheet, ...) can contain
+				// untrusted HTML - et2-html only trusts the server to have already purified it
+				$row['pe_details'] = Api\Html::purify($row['pe_details']);
 			}
 
 			// add project-title for elements from sub-projects
