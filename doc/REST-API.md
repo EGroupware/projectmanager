@@ -49,7 +49,7 @@ The following schema is used for JSON encoding of projects:
 * `plannedBudget`, `usedBudget`: string (two digit decimal value), used or planned budget (*) (**)
 * `category`: object with single (!) category-name and value of true
 * `access`: string, either "public" or "private"
-* `priority`: integer value between 1 (=lowest) and 9 (=highest)
+* `priority`: integer value between 1 (=lowest) and 10 (=highest)
 * `status`: string, either 
   * `active` default for new created projects
   * `nonactive` de-activated project

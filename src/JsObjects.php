@@ -102,12 +102,19 @@ class JsObjects extends Api\CalDAV\JsBase
 		try
 		{
 			$data = json_decode($json, true, 10, JSON_THROW_ON_ERROR);
+			$stored = [];
 
 			// check if we use patch: method is PATCH or method is POST AND keys contain slashes
 			if ($method === 'PATCH')
 			{
-				// apply patch on JsCard of contact
-				$data = self::patch($data, $old ? self::JsProject($old, false) : [], !$old);
+				$stored = $old ? self::JsProject($old, false) : [];
+				// a project has only a single category: replace the stored one, instead of merging both
+				if (!empty($data['category']) && is_array($data['category']))
+				{
+					unset($stored['category']);
+				}
+				// apply patch on JsProject of project
+				$data = self::patch($data, $stored, !$old);
 			}
 
 			//if (!isset($data['uid'])) $data['uid'] = null;  // to fail below, if it does not exist
@@ -124,6 +131,8 @@ class JsObjects extends Api\CalDAV\JsBase
 			if ($method === 'PATCH')
 			{
 				$project = $old;
+				// $old has its pm_ prefix stripped, setOverwrite() needs the stored bit-field to NOT lose the other overwritten attributes
+				$project['pm_overwrite'] = (int)($old['overwrite'] ?? 0);
 			}
 			else
 			{
@@ -144,6 +153,12 @@ class JsObjects extends Api\CalDAV\JsBase
 
 			foreach ($data as $name => $value)
 			{
+				// PATCH merges the patch into the stored project: do not validate (or reject) attributes the patch does NOT change,
+				// accountingType is always parsed, as the time- and budget-attributes depend on it
+				if ($name !== 'accountingType' && array_key_exists($name, $stored) && $value === $stored[$name])
+				{
+					continue;
+				}
 				switch ($name)
 				{
 					case 'number':
@@ -223,9 +238,9 @@ class JsObjects extends Api\CalDAV\JsBase
 						if (isset($value))
 						{
 							$value = self::parseInt($value);
-							if ($value < 1 || $value > 9)
+							if ($value < 1 || $value > 10)
 							{
-								throw new Api\CalDAV\JsParseException("Invalid $name value '$value', allowed values: null or integers between 1 and 9!");
+								throw new Api\CalDAV\JsParseException("Invalid $name value '$value', allowed values: null or integers between 1 and 10!");
 							}
 						}
 						$project['pm_'.$name] = $value;
