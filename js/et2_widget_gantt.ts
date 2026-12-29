@@ -42,6 +42,17 @@ import "../../vendor/npm-asset/dhtmlx-gantt/codebase/ext/dhtmlxgantt_marker.js";
  */
 
 /**
+ * Escape a project/element/milestone title (or any other user-supplied text) before a gantt
+ * template hands it to dhtmlx-gantt, which inserts a template's return value as HTML
+ */
+function et2_gantt_escapeHtml(text : string) : string
+{
+	return (text ?? '').replace(/[&<>"']/g, (c) => ({
+		'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+	})[c]);
+}
+
+/**
  * Gantt chart
  *
  * The gantt widget allows children, which are displayed as a header.  Any child input
@@ -79,7 +90,10 @@ export class et2_gantt extends et2_inputWidget implements et2_IResizeable, et2_I
 			name: "Columns",
 			type: "any",
 			default: [
-				{name: "text", label: egw.lang('Title'), tree: true, width: '*'}
+				{
+					name: "text", label: egw.lang('Title'), tree: true, width: '*',
+					template: (task) => et2_gantt_escapeHtml(task.text)
+				}
 			],
 			description: "Columns for the grid portion of the gantt chart.  An array of objects with keys name, label, etc.  See http://docs.dhtmlx.com/gantt/api__gantt_columns_config.html"
 		},
@@ -116,7 +130,10 @@ export class et2_gantt extends et2_inputWidget implements et2_IResizeable, et2_I
 		min_duration: 1 * 60 * 1000, // 1 minute in ms
 
 		columns: [
-			{name: "text", label: egw.lang('Title'), tree: true, width: '*'}
+			{
+				name: "text", label: egw.lang('Title'), tree: true, width: '*',
+				template: (task) => et2_gantt_escapeHtml(task.text)
+			}
 		],
 		autofit: true
 	};
@@ -1454,7 +1471,7 @@ jQuery(function()
 			case 'milestone':
 				return '';
 			default:
-				return task.text;
+				return et2_gantt_escapeHtml(task.text);
 		}
 	}
 
