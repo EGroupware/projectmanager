@@ -141,6 +141,29 @@ describe("projectmanager-gantt", () =>
 		assert.sameMembers(shown(el), ["Project", "Task A", "Task B"]);
 	});
 
+	it("escapes a task's title before the chart renders it as HTML", async() =>
+	{
+		const el = await mount();
+		const malicious = '<img src=x onerror=alert(1)>';
+		await load(el, {
+			data: [{
+				id: "projectmanager::1", text: malicious,
+				start_date: new Date(2026, 0, 5, 8), end_date: new Date(2026, 0, 20, 17),
+				pe_app: "projectmanager", pe_app_id: "1", open: true
+			}],
+			links: []
+		});
+		const task = el.gantt.getTask("projectmanager::1");
+
+		const barLabel = el.gantt.templates.task_text(task.start_date, task.end_date, task);
+		assert.notInclude(barLabel, "<img", "task bar label must not carry a live tag");
+		assert.include(barLabel, "&lt;img", "escaped instead");
+
+		const gridCell = el.columns[0].template(task);
+		assert.notInclude(gridCell, "<img", "grid cell must not carry a live tag");
+		assert.include(gridCell, "&lt;img", "escaped instead");
+	});
+
 	it("submits zoom and duration unit, but no action until the user chose one", async() =>
 	{
 		const el = await mount();

@@ -9,6 +9,20 @@
 let globalsDone = false;
 
 /**
+ * Escape a project/element/milestone title (or any other user-supplied text) before a gantt
+ * template hands it to dhtmlx-gantt, which inserts a template's return value as HTML
+ *
+ * @param text
+ * @return string
+ */
+export function escapeHtml(text : string) : string
+{
+	return (text ?? '').replace(/[&<>"']/g, (c) => ({
+		'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+	})[c]);
+}
+
+/**
  * Configure the global `gantt` object once per window: the user's language and the templates that make tasks,
  * links and the time scale look the same in every EGroupware gantt chart.
  *
@@ -48,7 +62,7 @@ export function setupGanttGlobals()
 	};
 
 	// Label for task bar
-	gantt.templates.task_text = (start, end, task) => task.type == 'milestone' ? '' : task.text;
+	gantt.templates.task_text = (start, end, task) => task.type == 'milestone' ? '' : escapeHtml(task.text);
 
 	// Include progress text in the bar
 	gantt.templates.progress_text = (start, end, task) => "<span>" + Math.round(task.progress * 100) + "% </span>";

@@ -19,7 +19,7 @@ import {egw_getAppObjectManager} from "../../../api/js/egw_action/egw_action";
 import {EgwActionObject} from "../../../api/js/egw_action/EgwActionObject";
 import {EgwEt2WidgetObject} from "../../../api/js/egw_action/EgwEt2WidgetObject";
 import {EGW_AO_FLAG_IS_CONTAINER} from "../../../api/js/egw_action/egw_action_constants";
-import {ganttZoomConfig, setupGanttGlobals} from "./Et2GanttGlobals";
+import {escapeHtml, ganttZoomConfig, setupGanttGlobals} from "./Et2GanttGlobals";
 import {filterDay, filterDayEnd, GanttFilter, taskMatchesFilters} from "./Et2GanttFilter";
 import {createGanttTaskAOI} from "./Et2GanttTaskAOI";
 import {Et2GanttResizeController} from "./Et2GanttResizeController";
@@ -201,7 +201,10 @@ export class Et2Gantt extends Et2InputWidget(LitElement)
 		this._handleFilterChange = this._handleFilterChange.bind(this);
 		this._chartNode.addEventListener("click", this._handleScaleClick);
 
-		this.columns = [{name: "text", label: this.egw().lang('Title'), tree: true, width: '*'}];
+		this.columns = [{
+			name: "text", label: this.egw().lang('Title'), tree: true, width: '*',
+			template: (task) => escapeHtml(task.text)
+		}];
 	}
 
 	connectedCallback()
